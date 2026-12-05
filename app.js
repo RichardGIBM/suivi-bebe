@@ -368,6 +368,7 @@ const ACTIONS = [
   { id: 'bain',        name: 'Bain',             emoji: '🛁', color: 'var(--c-bain)',        place: 'tile' },
   { id: 'temperature', name: 'Température',       emoji: '🌡️', color: 'var(--c-temperature)', place: 'tile' },
   { id: 'medicament',  name: 'Médicament',       emoji: '💊', color: 'var(--c-medicament)',  place: 'tile' },
+  { id: 'repas', name: 'Noter un repas', emoji: '🥕', color: 'var(--c-ventre)', place: 'tile' },
   // Checklist quotidienne
   { id: 'vitamined',   name: 'Vitamine D',       emoji: '💧', color: 'var(--c-vitamined)',   place: 'checklist', short: 'Vit. D' },
   { id: 'ventre',      name: 'Temps sur le ventre', emoji: '🤸', color: 'var(--c-ventre)',   place: 'checklist', short: 'Ventre' },
@@ -393,7 +394,7 @@ function refreshActions() {
    pas de libellé de piste à gauche) et découpe du jour en 2 bandes de 12 h.
    Les soins (bain/température/médicament) restent visibles en vue Liste. */
 const JOURNAL_LANES = [
-  { key: 'repas',   actions: ['tetee', 'biberon'] },
+  { key: 'repas',   actions: ['tetee', 'biberon', 'repas'] },
   { key: 'sommeil', actions: ['sommeil'] },
   { key: 'couche',  actions: ['couche'] },
 ];
@@ -405,9 +406,7 @@ const VIEWS = [
   { id: 'suivi',  label: 'Suivi',  emoji: '📋' },
   { id: 'appris', label: 'Appris', emoji: '✨' },
   { id: 'stats',  label: 'Stats',  emoji: '📊' },
-  // Onglet expérimental : apparaît dès qu'UN des deux prédicteurs a un point de
-  // donnée (§4 de RECOS-prediction-sommeil-v5.md) — inutile d'exposer un labo vide.
-  { id: 'prediction', label: 'Prédiction', emoji: '🔮', when: () => Stats.hasSleepSamples(Store.all(), { domainStart: DATA_START }) },
+  { id: 'food', label: 'Aliments', emoji: '🥕' },
 ];
 
 /* Fiabilité des données (précision) — les stats ne doivent pas afficher de
@@ -439,6 +438,7 @@ function describe(ev) {
   const d = ev.data || {};
   switch (ev.action) {
     case 'tetee':       return d.side ? `Côté ${d.side}` + (d.duration ? ` · ${d.duration} min` : '') : '';
+    case 'repas': return Food.summary(d);
     case 'biberon':     return d.ml ? `${d.ml} ml bus` : '';
     case 'couche':      return d.type ? capitalize(d.type) : '';
     case 'temperature': return d.temp != null ? `${fmtTemp(d.temp)} °C` : '';
@@ -600,7 +600,10 @@ function renderCurrent() {
   if (currentView === 'suivi') renderSuivi();
   else if (currentView === 'stats') renderStats();
   else if (currentView === 'appris') renderAppris();
-  else if (currentView === 'prediction') renderPrediction();
+  else if (currentView === 'food') {
+    document.body.classList.remove('other-day');
+    Food.render();
+  }
 }
 
 /* ---------- Vue SUIVI ---------- */
@@ -830,7 +833,7 @@ function renderJournalList(list, events) {
   }
   events.forEach(ev => {
     const a = ACTION_MAP[ev.action] || { name: ev.action, emoji: '•', color: 'var(--line)' };
-    let name = a.name, detail = describe(ev), time = hhmm(ev.ts);
+    let name = ev.action === 'repas' ? 'Repas' : a.name, detail = describe(ev), time = hhmm(ev.ts);
     const g = ev.action === 'sommeil' ? ev._seg : null;
     if (g) {
       // Le libellé décrit le SEGMENT du jour (la durée que ce jour comptabilise),
@@ -998,6 +1001,7 @@ function popDetail(ev) {
   const d = ev.data || {};
   switch (ev.action) {
     case 'tetee':       return d.side ? `Côté ${d.side}` + (d.duration ? ` · ${d.duration} min` : '') : '';
+    case 'repas': return Food.summary(d);
     case 'biberon':     return d.ml != null ? `${d.ml} ml` : '';
     case 'couche':      return d.type ? capitalize(d.type) : '';
     case 'temperature': return d.temp != null ? `${fmtTemp(d.temp)} °C` : '';
@@ -2577,7 +2581,7 @@ function exportBabyScientistJSON() {
 function exportEventsCSV() {
   const tz = -new Date().getTimezoneOffset();
   const header = ['id', 'action', 'ts_utc', 'date_local', 'time_local', 'tz_offset_min', 'side', 'duration_min',
-    'volume_ml', 'couche_type', 'is_pee', 'is_poop', 'temp_c', 'med_name', 'sleep_end_utc', 'sleep_duration_min', 'deleted'];
+    'volume_ml', 'couche_type', 'is_pee', 'is_poop', 'temp_c', 'med_name', 'sleep_end_utc', 'sleep_duration_min', 'deleted', 'aliments'];
   const rows = [header];
   Store.all().slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).forEach(e => {
     const d = e.data || {}, t = e.action;
@@ -2593,7 +2597,7 @@ function exportEventsCSV() {
       t === 'temperature' && d.temp != null ? d.temp : '',
       t === 'medicament' ? (d.name || '') : '',
       t === 'sommeil' && d.end ? new Date(d.end).toISOString() : '',
-      sleepDur, e.deleted ? 1 : 0,
+      sleepDur, e.deleted ? 1 : 0, t === 'repas' ? Food.names(d).join(' · ') : '',
     ]);
   });
   downloadText(`suivi-bebe-evenements-${stamp()}.csv`, csvRows(rows), 'text/csv');
@@ -2628,6 +2632,7 @@ function exportDailyCSV() {
    INTERACTIONS
    ============================================================ */
 function onActionTap(action) {
+  if (action.id === 'repas') { Food.editMeal(); return; }
   if (action.id === 'sommeil') { onSleepTap(); return; }
   openActionSheet(action);
 }
@@ -2963,6 +2968,7 @@ function sheetSleepEnd(sleep) {
 
 /* ---------- Édition d'un événement du journal ---------- */
 function openEditSheet(ev) {
+  if (ev.action === 'repas') { Food.editMeal(ev); return; }
   if (ev.action === 'sommeil') { ev.data && ev.data.end ? sheetSleepEditDone(ev) : sheetSleepEnd(ev); return; }
   const a = ACTION_MAP[ev.action] || { name: ev.action, emoji: '•', color: 'var(--line)' };
   openActionSheet(a, ev);   // même feuille qu'à la création, champs pré-remplis
@@ -3187,11 +3193,8 @@ wirePullToRefresh();
 renderTabbar();
 renderCurrent();                              // rendu immédiat depuis le cache local (offline-first)
 // Unique timer de l'app : rafraîchit ce qui est relatif à « maintenant ».
-// Sur l'onglet Prédiction, SEULE la ligne d'état est réécrite — les prédictions
-// elles-mêmes ne sont recalculées qu'à l'ouverture de l'onglet (§3.7).
 setInterval(() => {
   if (currentView === 'suivi') { renderStatusStrip(); renderGrid(); }
-  else if (currentView === 'prediction') refreshPredictionRel();
 }, 60000);
 
 // Démarrage de la synchro (non bloquant pour l'UI)

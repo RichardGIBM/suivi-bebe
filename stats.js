@@ -2158,6 +2158,7 @@ const Stats = {
      `unknown` : on ne prétend rien sur l'exhaustivité).
      `cordon` est un ancien type, retiré des tuiles mais conservé dans l'historique. */
   BS_DOMAINS: [
+    { key: 'solid_food', start: null, actions: ['repas'] },
     { key: 'feeding',   start: 'repas',   actions: ['tetee', 'biberon'] },
     { key: 'diaper',    start: 'couche',  actions: ['couche'] },
     { key: 'sleep',     start: 'sommeil', actions: ['sommeil'] },

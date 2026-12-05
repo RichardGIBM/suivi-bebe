@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Suivi Bébé" />
 
-  <link rel="stylesheet" href="styles.css?v=46" />
+  <link rel="stylesheet" href="styles.css?v=50" />
 </head>
 <body>
   <!-- Indicateur "tirer pour rafraîchir" -->
@@ -83,8 +83,8 @@
     <!-- ===== Vue STATS ===== -->
     <div class="view" id="view-stats" hidden></div>
 
-    <!-- ===== Vue PRÉDICTION (expérimental) ===== -->
-    <div class="view" id="view-prediction" hidden></div>
+    <!-- ===== Vue ALIMENTS ===== -->
+    <div class="view" id="view-food" hidden></div>
 
   </div>
 
@@ -140,11 +140,12 @@
 
   <script src="vendor/supabase.js"></script>
   <script src="config.js?v=15"></script>
-  <script src="stats.js?v=45"></script>
-  <script src="prediction.js?v=43"></script>
+  <script src="stats.js?v=50"></script>
   <script src="personalization.js?v=45"></script>
   <script src="time.js?v=46"></script>
-  <script src="app.js?v=49"></script>
+  <dialog id="foodSheet" aria-labelledby="sheetTitle"></dialog>
+  <script src="food.js?v=50"></script>
+  <script src="app.js?v=50"></script>
   <script>
     // Enregistrement du service worker (PWA hors-ligne)
     if ('serviceWorker' in navigator) {

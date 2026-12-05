@@ -1076,3 +1076,56 @@ body :is(input, textarea) { -webkit-user-select: text; user-select: text; }
 .time-occurrence[hidden] { display: none; }
 .time-occurrence { margin-top: 8px; font-size: 13px; }
 .time-warning { color: var(--text-soft); font-size: 12px; line-height: 1.4; margin-top: 6px; }
+
+/* Diversification */
+:is(#view-food, #foodSheet) { --leaf:#356044; --mint:#eaf3e9; --muted:#626971; }
+:is(#view-food, #foodSheet) button { cursor:pointer; color:inherit; }
+:is(#view-food, #foodSheet) .heading { margin:8px 0 14px; font-size:clamp(1.65rem,6vw,2rem); letter-spacing:-.04em; }
+:is(#view-food, #foodSheet) .switcher { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--surface-2); padding:4px; border-radius:15px; margin-bottom:16px; }
+:is(#view-food, #foodSheet) .switcher button { background:transparent; border:0; border-radius:12px; min-height:42px; font-weight:650; color:var(--muted); }
+:is(#view-food, #foodSheet) .switcher [aria-pressed=true] { background:var(--surface); color:var(--leaf); box-shadow:0 1px 5px #1a32151a; }
+:is(#view-food, #foodSheet) .card { background:var(--surface); border:1px solid var(--line); border-radius:19px; padding:15px; margin-bottom:12px; }
+:is(#view-food, #foodSheet) .card h2, :is(#view-food, #foodSheet) .row h3 { margin:0; font-size:1rem; }
+:is(#view-food, #foodSheet) .row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+:is(#view-food, #foodSheet) .hero { background:var(--mint); border-color:#dbe8da; }
+:is(#view-food, #foodSheet) .hero h2 { font-size:1.2rem; }
+:is(#view-food, #foodSheet) .primary, :is(#view-food, #foodSheet) .secondary { border-radius:12px; min-height:42px; padding:9px 13px; font-weight:680; }
+:is(#view-food, #foodSheet) .primary { background:#356044; color:#fff; border:1px solid transparent; }
+:is(#view-food, #foodSheet) .secondary { background:var(--surface); border:1px solid #dfe5dc; }
+:is(#view-food, #foodSheet) .week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin-top:12px; }
+:is(#view-food, #foodSheet) .week button { border:1px solid transparent; background:var(--surface-2); border-radius:10px; padding:5px 0; min-height:49px; font-size:.75rem; }
+:is(#view-food, #foodSheet) .week button strong { display:block; font-size:1rem; }
+:is(#view-food, #foodSheet) .week button[aria-pressed=true] { border-color:#50785a; background:var(--mint); color:var(--leaf); }
+:is(#view-food, #foodSheet) .week button:disabled { opacity:.48; cursor:default; }
+:is(#view-food, #foodSheet) .marker { display:block; height:8px; line-height:8px; color:var(--leaf); }
+:is(#view-food, #foodSheet) .foods { display:flex; gap:7px; flex-wrap:wrap; margin:9px 0 0; }
+:is(#view-food, #foodSheet) .food-chip { border:0; border-radius:10px; background:var(--mint); padding:7px 9px; font-size:.84rem; }
+:is(#view-food, #foodSheet) .empty { color:var(--muted); font-size:.86rem; padding:8px 0; margin:0; }
+:is(#view-food, #foodSheet) .meal { padding:10px 0; border-bottom:1px solid var(--line); }
+:is(#view-food, #foodSheet) .meal:last-child { border-bottom:none; padding-bottom:0; }
+:is(#view-food, #foodSheet) .compare { display:flex; align-items:center; gap:10px; text-align:left; width:100%; color:var(--text); }
+:is(#view-food, #foodSheet) .compare .icon { font-size:1.6rem; }
+:is(#view-food, #foodSheet) .compare span:nth-child(2) { flex:1; }
+:is(#view-food, #foodSheet) .compare small, :is(#view-food, #foodSheet) .food small { display:block; color:var(--muted); margin-top:3px; font-size:.75rem; }
+:is(#view-food, #foodSheet) .filter { display:flex; gap:7px; overflow:auto; padding:2px 3px 8px; }
+:is(#view-food, #foodSheet) .filter button { white-space:nowrap; border:1px solid #dfe5dc; background:var(--surface); border-radius:999px; padding:8px 11px; font-size:.82rem; }
+:is(#view-food, #foodSheet) .filter [aria-pressed=true] { background:var(--mint); color:var(--leaf); border-color:#a6bea6; }
+:is(#view-food, #foodSheet) .search { width:100%; min-height:43px; padding:8px 11px; border:1px solid #dfe5dc; border-radius:11px; margin:9px 0; }
+:is(#view-food, #foodSheet) .catalog, :is(#view-food, #foodSheet) .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+:is(#view-food, #foodSheet) .food { min-height:70px; border:1px solid #e5e9e3; background:var(--surface); border-radius:13px; padding:8px; text-align:left; font-size:.86rem; overflow-wrap:anywhere; }
+:is(#view-food, #foodSheet) .food.tasted, :is(#view-food, #foodSheet) .food[aria-pressed=true] { background:var(--mint); border-color:#b9cbb8; }
+:is(#view-food, #foodSheet) progress { accent-color:#50785a; width:100%; height:12px; margin:9px 0 0; }
+:is(#view-food, #foodSheet) .mini { font-size:.78rem; color:var(--muted); }
+#foodSheet { width:min(calc(100% - 24px),520px); margin:auto auto max(12px,env(safe-area-inset-bottom)); max-height:85dvh; border:1px solid #dfe5dc; border-radius:21px; padding:16px; color:var(--text); background:var(--surface); }
+#foodSheet::backdrop { background:#172a2266; }
+#foodSheet h2 { margin:0; font-size:1.2rem; }
+:is(#view-food, #foodSheet) .dialog-actions { display:flex; justify-content:space-between; gap:8px; margin-top:13px; }
+:is(#view-food, #foodSheet) .choice-scroll { max-height:37dvh; overflow:auto; padding:3px; }
+:is(#view-food, #foodSheet) input[type=time] { padding:6px; border:1px solid #dfe5dc; border-radius:8px; background:var(--surface); }
+[data-theme="dark"] :is(#view-food, #foodSheet) { --leaf:#c1dfbb; --mint:#24382d; --muted:#b9c3bd; }
+:is(#view-food, #foodSheet) input, #foodSheet button { font:inherit; }
+#foodSheet .time-occurrence { color:var(--text); }
+.food-allergen { color:#986410; }
+[data-theme="dark"] .food-allergen { color:#f3c477; }
+
+#foodSheet .search, #view-food .search { background:var(--surface); color:var(--text); }

@@ -1,18 +1,18 @@
 // Service worker — Suivi Bébé (PWA offline)
 // Bump CACHE à chaque mise à jour d'asset (aligné sur ?v=N).
-const CACHE = 'suivi-bebe-v49';
+const CACHE = 'suivi-bebe-v50';
 
 const ASSETS = [
   '.',
   'index.html',
-  'styles.css?v=46',
-  'app.js?v=49',
+  'styles.css?v=50',
+  'app.js?v=50',
   'time.js?v=46',
   'personalization.js?v=45',
   'theme.js?v=42',
   'config.js?v=15',
-  'stats.js?v=45',
-  'prediction.js?v=43',
+  'stats.js?v=50',
+  'food.js?v=50',
   'vendor/supabase.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
