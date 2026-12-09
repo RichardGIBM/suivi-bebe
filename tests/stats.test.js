@@ -388,13 +388,24 @@ module.exports = ({ suite, test, eq, near, deepEq, ok, Stats }) => {
     eq(day(r, '2026-7-12').longestSleepMin, 1800);
   });
 
-  test('dodos qui se chevauchent : le plus tardif est signalé, minutes additionnées', () => {
+  test('dodos qui se chevauchent : le plus tardif est signalé, minutes communes comptées une fois', () => {
     const a = slp(iso(2026, 8, 12, 13, 0), iso(2026, 8, 12, 15, 0));
     const b = slp(iso(2026, 8, 12, 13, 5), iso(2026, 8, 12, 15, 10));
     const r = Stats.compute([a, b], OPTS);
     deepEq(r.quality.dodosChevauchants, [b.id], 'seul le doublon est listé');
-    eq(day(r, '2026-7-12').sleepMin, 120 + 125, 'pas de fusion automatique');
+    eq(day(r, '2026-7-12').sleepMin, 130, 'plage réelle de 13 h à 15 h 10');
     eq(day(r, '2026-7-12').naps, 2);
+  });
+
+  test('le total du jour fusionne les plages après minuit et s’arrête à maintenant', () => {
+    const r = Stats.compute([
+      slp(iso(2026, 8, 12, 21, 0), iso(2026, 8, 13, 9, 0)),
+      slp(iso(2026, 8, 13, 3, 0), iso(2026, 8, 13, 9, 0)),
+      slp(iso(2026, 8, 13, 10, 0), iso(2026, 8, 13, 13, 0)),
+      slp(iso(2026, 8, 13, 14, 0), iso(2026, 8, 13, 15, 0)),
+    ], { ...OPTS, now: new Date(2026, 7, 13, 12, 0) });
+    eq(day(r, '2026-7-12').sleepMin, 180);
+    eq(day(r, '2026-7-13').sleepMin, 660, '9 h de nuit et 2 h écoulées depuis 10 h');
   });
 
   test('dodos qui se touchent (fin = début) : pas un chevauchement', () => {
@@ -518,16 +529,22 @@ module.exports = ({ suite, test, eq, near, deepEq, ok, Stats }) => {
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   };
-  // Recalcul INDÉPENDANT des minutes de sommeil d'un jour (autre écriture que
-  // _splitAtMidnight : intersection directe épisode × jour).
+  // Oracle : découper aux bornes, puis mesurer les tranches couvertes.
   const minutesIn = (eps, dayStart) => {
     const dS = dayStart.getTime(), dE = Stats.addDays(dayStart, 1).getTime();
-    let min = 0, count = 0;
-    for (const ep of eps) {
-      const a = Math.max(dS, ep.startMs), b = Math.min(dE, ep.endMs);
-      if (b > a) { min += Math.round((b - a) / 60000); count++; }
+    const slices = eps.map(ep => [Math.max(dS, ep.startMs), Math.min(dE, ep.endMs)])
+      .filter(([a, b]) => b > a);
+    const elapsed = slices.map(([a, b]) => [a, Math.min(b, NOWMS)]).filter(([a, b]) => b > a);
+    const boundaries = [...new Set(elapsed.flat())].sort((a, b) => a - b);
+    let min = 0, span = 0;
+    for (let i = 1; i < boundaries.length; i++) {
+      const a = boundaries[i - 1], b = boundaries[i];
+      if (elapsed.some(([s, e]) => s <= a && e >= b)) span += b - a;
+      if (!elapsed.some(([s, e]) => s < b && e > b)) {
+        min += Math.round(span / 60000); span = 0;
+      }
     }
-    return { min, count };
+    return { min, count: slices.length };
   };
 
   test('aucune valeur non finie dans la sortie', () => {

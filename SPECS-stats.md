@@ -50,9 +50,9 @@ double source de vérité, donc pas de dérive.
    - **clos** de durée ≥ 16 h (oubli fermé le lendemain) : **compté quand même** et
      **signalé** (§E). Les stats restent le reflet exact du journal ; c'est la
      correction de la saisie qui corrige la stat, pas un filtre invisible ;
-   - **qui se chevauchent** (même sieste saisie depuis les 2 téléphones) : minutes
-     **additionnées** (idem) et le plus tardif **signalé** (§E). Une journée peut donc
-     dépasser 1440 min tant que le doublon n'est pas supprimé.
+   - **qui se chevauchent** : les minutes communes comptent une seule fois dans le
+     total journalier. Les entrées restent visibles et les chevauchements sont signalés.
+     Le total d’aujourd’hui est borné à l’heure actuelle.
    > Conséquence pour le **prédictif** : c'est à lui d'écarter les épisodes marqués
    > `aberrant` ou `overlapsPrev` par `Stats.sleepEpisodes()` — les stats descriptives,
    > elles, ne mentent pas sur ce qui est saisi.

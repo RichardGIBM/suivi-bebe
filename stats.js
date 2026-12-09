@@ -23,10 +23,9 @@
    - Dodo CLOS de ≥ 16 h (SLEEP_MAX_MS) : physiquement impossible (oubli d'arrêt
      fermé le lendemain) → COMPTÉ quand même (les stats restent le reflet exact
      du journal) mais SIGNALÉ en qualité pour correction.
-   - Dodos qui se CHEVAUCHENT (même sieste saisie depuis les 2 téléphones) :
-     minutes additionnées (idem, reflet du journal) et le plus tardif est
-     SIGNALÉ en qualité. Une journée peut donc dépasser 1440 min tant que le
-     doublon n'est pas supprimé.
+   - Dodos qui se CHEVAUCHENT : les minutes communes comptent une seule fois
+     dans le total journalier. Les entrées restent distinctes et signalées.
+     Le total s’arrête à l’heure actuelle sur la journée en cours.
    - Invariant d'arrondi : la somme des minutes des segments d'un épisode est
      TOUJOURS égale à son totalMin (pas de dérive ±1 min avec des secondes ≠ 0).
    - Qualité des données : anomalies cherchées SUR LA FENÊTRE uniquement (tous
@@ -120,6 +119,25 @@ const Stats = {
     const totalMin = out.reduce((t, g) => t + g.min, 0);
     for (const g of out) g.totalMin = totalMin;
     return out;
+  },
+
+  // Mesure les plages couvertes sans compter deux fois une minute. Les
+  // intervalles distincts gardent leur arrondi à la minute, comme le journal.
+  coveredSleepMinutes(segments, nowMs) {
+    const ordered = segments.filter(g => g.startMs < nowMs && g.endMs > g.startMs)
+      .sort((a, b) => a.startMs - b.startMs);
+    let minutes = 0, start = null, end = null;
+    for (const g of ordered) {
+      const stop = Math.min(g.endMs, nowMs);
+      if (end === null || g.startMs >= end) {
+        if (end !== null) minutes += Math.round((end - start) / 60000);
+        start = g.startMs;
+        end = stop;
+      } else {
+        end = Math.max(end, stop);
+      }
+    }
+    return end === null ? 0 : minutes + Math.round((end - start) / 60000);
   },
 
   /* ---------- Liste des épisodes de sommeil (résolus, triés) ----------
@@ -258,6 +276,7 @@ const Stats = {
     }
 
     // 2) Épisodes résolus (triés, chevauchements marqués) → découpe + agrégats
+    const sleepByDay = new Map();
     for (const ep of this.sleepEpisodes(events, { nowMs })) {
       if (inWindow(ep.startMs)) {
         if (ep.aberrant) quality.dureesAberrantes.push(ep.id);
@@ -269,13 +288,19 @@ const Stats = {
       let best = segs[0];
       for (const g of segs) {
         const d = byKey.get(this.dayKey(new Date(g.dayMs)));   // undefined = hors fenêtre
-        if (d) { d.sleepMin += g.min; d.naps += 1; }
+        if (d) {
+          if (!sleepByDay.has(d)) sleepByDay.set(d, []);
+          sleepByDay.get(d).push(g);
+          d.naps += 1;
+        }
         if (g.min > best.min) best = g;                        // ">" ⇒ à égalité, le jour de début
       }
       // Plus long sommeil = épisode ENTIER (traite sans réveil), sur le jour majoritaire.
       const bestDay = byKey.get(this.dayKey(new Date(best.dayMs)));
       if (bestDay && best.totalMin > bestDay.longestSleepMin) bestDay.longestSleepMin = best.totalMin;
     }
+
+    for (const [d, segments] of sleepByDay) d.sleepMin = this.coveredSleepMinutes(segments, nowMs);
 
     // --- Autres événements de la fenêtre ---
     for (const e of events) {

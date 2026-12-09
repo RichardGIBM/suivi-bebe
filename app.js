@@ -745,7 +745,7 @@ function tileStat(id) {
     // et 2h le lendemain, jamais 3h30 d'un seul côté.
     const segs = daySleepEntries(selectedDate).filter(e => e._seg);
     if (!segs.length) return '';
-    const total = segs.reduce((s, e) => s + e._seg.min, 0);
+    const total = Stats.coveredSleepMinutes(segs.map(e => e._seg), Date.now());
     return lines([segs.length, fmtDuration(total)]);
   }
   return '';
